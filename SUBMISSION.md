@@ -78,11 +78,11 @@ nothing to Jira — no labels, comments or issue edits — and calls no external
 
 | Criterion | Evidence in this app |
 | --- | --- |
-| **Technological implementation** | Real Jira integration with paginated enhanced search and bounded per-issue worklog reads; a rule engine with documented precedence and provenance; timezone/DST-correct period maths; KVS ledger with prefix pagination; 110 automated tests including an action → service → fake-Jira → KVS integration suite and a manifest contract test against `@forge/manifest`'s schema. No hard-coded demo path: every figure is derived from the site's data and the project's rules. |
+| **Technological implementation** | Real Jira integration with paginated enhanced search and bounded per-issue worklog reads; a rule engine with documented precedence and provenance; timezone/DST-correct period maths; KVS ledger with prefix pagination; 113 automated tests including an action → service → fake-Jira → KVS integration suite, a worklog-boundary suite that asserts the half-open period against Jira's exclusive `startedAfter`/`startedBefore`, and a manifest contract test against `@forge/manifest`'s schema. No hard-coded demo path: every figure is derived from the site's data and the project's rules. |
 | **Design** | UI Kit 2 (native rendering) four-screen flow: Overview (KPI tiles, budget bar, hours-by-week chart, sortable issue table with inline "Mark billed"), Unbilled work, Billing rules (every field explained), Client update (read-only draft + copy). Empty, partial and error states all say what to do next; nothing shows a fake zero when a rate is missing. |
 | **Potential impact** | The target is a 2–10 person studio that loses half a day a month to billing and cannot answer "what is still unbilled". Closebook removes the spreadsheet step, makes the billing split explainable to a client, and puts the same answers into the assistant the team already uses. |
 | **Innovation** | Billing is treated as *provable state* (rules + ledger + provenance), not as a generated summary: the agent gets tools, and the numbers stay deterministic. The MCP surface is designed for the question agents actually get asked ("what should we invoice?"), not a generic Jira search. |
-| **Presentation** | The demo runs the full loop in five minutes: install → panel with real worklogs → classify with rules → mark billed → ask Rovo → call the same tool from an external MCP client. Script below. |
+| **Presentation** | The demo runs the full loop in under five minutes on a real Jira site: install → panel with real worklogs → one rule change that moves 3 hours from "needs review" into the invoice → mark billed → client draft → the MCP tool contract read from the manifest. Script below. |
 
 ---
 
@@ -91,67 +91,85 @@ nothing to Jira — no labels, comments or issue edits — and calls no external
 Recording notes: 1440×900, browser zoom 100%, no third-party logos or music, English UI, captions
 optional. Record the *working* app — the rules require footage of the app actually running.
 
+**Scope of this video.** The deployed app also carries a `rovo:mcp` server with the four tools
+described in §2. Rovo is not enabled in the recording workspace (Atlassian turn it on only for
+organizations on a verified business domain), so the video demonstrates the four Closebook screens
+and then explains the tool contract from `manifest.yml` instead of showing a live Rovo chat.
+Everything else is real: every figure on screen is computed from the Jira site's own worklogs.
+
 ### Pre-recording checklist
 
-- [ ] `forge deploy -e production` finished, then **Sharing** distribution set so the installation
-      link works for reviewers (`forge install` on a clean site at least once to confirm).
-- [ ] Demo site has a Jira project `ACME` with: two `billable` issues, one `internal` issue, one
-      issue with no label (needs review), worklogs from two accounts this month, a `Delivery`
-      component on client work.
-- [ ] **Billing rules** configured: rate 100, cost rate 40, budget 60 h, labels `billable` /
-      `internal`, heuristics on.
-- [ ] One issue already marked billed, so the unbilled list is non-empty but not everything.
-- [ ] Rovo activated; a custom agent named "Closebook billing" already has the four tools added
-      (do this before recording, then show the agent's tool list).
-- [ ] Admin → Connected apps has Closebook tools enabled, and your MCP client (Claude) is already
-      authenticated so the consent screen does not eat 90 seconds.
+- [ ] `forge deploy -e production` finished (v2.3.0 at the time of recording), installation
+      `Up-to-date`, and the **Sharing** install link still opens the "Get app" page — verified
+      after the last deploy, so no new link is needed.
+- [ ] Demo site `closebook-demo.atlassian.net`, project `KAN`: KAN-4 11 h `billable` + `Delivery`,
+      KAN-5 10 h `billable` + `Delivery`, KAN-6 5.5 h `billable` + `Delivery` **already marked
+      billed**, KAN-7 4.5 h `internal`, KAN-8 3 h labelled **`workshop`** and matching no rule yet.
+- [ ] **Billing rules**: `USD`, `Asia/Seoul`, hourly rate 150, cost rate 60, budget 60 h, billable
+      labels `billable`, internal labels `internal`, billable components `Delivery`, heuristics on.
+- [ ] Overview starts at: logged **34 h** (5 issues · 1 person), billable **26.5 h / 77.9 %** with
+      "4 by rule · 0 by heuristic · 1 needs review", unbilled **21 h / 2 issues / $3,150**, budget
+      **44.2 %** (33.5 h left, projected 80.5 %), margin **$1,935 / 48.7 %**.
+- [ ] `manifest.yml` open in a second tab, scrolled to the `rovo:mcp:` block (for 4:05).
+- [ ] Jira sidebar collapsed, notifications off, browser extensions hidden.
 
 ### Script (timestamps approximate)
 
 **0:00 – 0:20 — The problem.**
-Talking head or title card over the Jira project: *"Every studio bills monthly. Someone opens
-Jira, guesses which tickets the client pays for, and copies hours into a spreadsheet. Closebook
-does that from the data that is already in Jira — and gives the same answers to your AI agent."*
+Title card or talking head over the Jira project: *"Every studio bills at the end of the month.
+Someone opens Jira, guesses which tickets the client pays for, copies the hours into a spreadsheet,
+and hopes nothing was missed. Closebook does that inside Jira — from the worklogs that are already
+there."*
 
-**0:20 – 0:45 — Install.**
-Open the installation link in a fresh browser profile → **Install** → choose the Jira site →
-Jira project → **Apps** → **Closebook**. *"One click; no external servers."*
+**0:20 – 0:40 — Where the app lives.**
+Project `KAN` → **Apps** → **Closebook**. *"Closebook lives in the project's Apps menu — one click
+and the whole month is on screen."* Optional five-second cut-in of the Sharing install link:
+*"It installs from a single link; no external server and no data leaves Atlassian."*
 
-**0:45 – 1:50 — The panel.**
-Overview tab. Point at the KPI tiles: logged hours, billable share with
-"2 by rule · 1 by heuristic · 1 needs review", unbilled hours and value, budget burn 42%, margin.
-Hover the budget bar. Scroll to the issue table: show the Billing column (`Billable`,
-`Billable?`, `Internal`, `Needs review`) and read one reason out loud — *"label billable"*.
-Switch the period to **Last month** and back, to show the numbers are period-scoped.
+**0:40 – 2:05 — The panel.**
+Overview. Read the tiles in order: *"34 hours of worklogs, already in Jira. 26.5 hours are billable
+— four issues matched a rule, none had to be guessed, and one could not be decided, so it is
+flagged instead."* Point at unbilled **21 h / $3,150** — *"the money still on the table"* — then the
+budget bar *"44 % of the agreed budget, pacing to 80 % by month end"*, and margin
+*"revenue minus the loaded cost of the hours we actually spent"*. Scroll to the issue table and read
+one reason out loud: KAN-4 `Billable · label billable`, KAN-6 `Billed`, KAN-8
+`Needs review · no rule matched`. *"Every row says why it was classified. Nothing is a black box."*
+Click **Last month** (empty state: `No worklogs in this period.`) and back to **This month**:
+*"Every number is scoped to the period you pick, and an empty month says so instead of showing a
+fake zero."*
 
-**1:50 – 2:40 — Rules change the answer.**
-Open **Billing rules**. Add `workshop` to *Billable labels* and save. Back to Overview: the
-"needs review" issue is now billable, the unbilled total went up, the alert count changed.
-*"The rule is the product: billing is a decision the team makes once, not a guess each month."*
-Then turn **heuristics off** and show the guess-based issues flip to *Needs review* — proof that
-the provenance is real, not decorative.
+**2:05 – 3:00 — Rules change the answer.**
+**Billing rules**: sweep the fields once (rate 150, cost 60, budget 60 h, labels, components,
+heuristics toggle). *"Billing is a decision the team makes once."* Append `, workshop` to
+**Billable labels** → **Save rules** → **Rules saved**. Back to **Overview**: billable
+**29.5 h / 86.8 %**, "5 by rule · 0 by heuristic · **0 needs review**", unbilled
+**24 h / 3 issues / $3,600**, KAN-8 now `Billable · label workshop` **$450**. *"Same worklogs, same
+engine: the workshop issue is billable now, the review queue is empty, and 450 dollars appeared in
+unbilled work."*
 
-**2:40 – 3:10 — Unbilled work.**
-**Unbilled work** tab: list with hours, value, last worked. Click **Mark billed** on one issue →
-it disappears and the KPI drops. Mention the ledger is reversible and that no Jira issue is
-touched.
+**3:00 – 3:40 — Unbilled work.**
+**Unbilled work**: `3 issues · 24 h of billable work · $3,600 at the configured rate`. Click
+**Mark billed** on KAN-4 → the list drops to `2 issues · 13 h · $1,950`. *"One click puts it on the
+invoice. Closebook keeps its own ledger — it never writes a label or a comment to the Jira issue,
+and a mistake can be reopened from the rules screen."*
 
-**3:10 – 4:10 — The MCP tools in Rovo.**
-Open Rovo → the pre-built agent "Closebook billing" → show its tool list (four Closebook tools) →
-ask: *"What should we invoice for ACME in December, and what is still unbilled?"* The agent calls
-`get_billing_summary` then `list_unbilled_work`; read the returned figures aloud, then ask
-*"draft the client update"* and show `draft_client_update` output. Point out that the numbers
-match the panel exactly.
+**3:40 – 4:05 — Client update.**
+**Client update**: the draft is already written from the same figures — hours by issue, budget used,
+internal hours not billed, hours still under review. *"No language model writes a figure; the draft
+is Markdown, so it goes straight into an email."* (Do not click **Copy Markdown** on camera: the
+Jira iframe blocks the clipboard and opens a manual-copy panel instead.)
 
-**4:10 – 4:45 — Any MCP client.**
-Switch to Claude (or another MCP client) already connected to
-`https://mcp.atlassian.com/forge/<appId>`; ask *"why is ACME over budget this month?"* → it calls
-`explain_budget_variance` and returns the drivers, the internal hours absorbed and the projection.
-*"Same tools, same rules, someone else's assistant."*
+**4:05 – 4:45 — The MCP surface (architecture, not a live Rovo chat).**
+Switch to `manifest.yml`. *"The same four calculations are exposed as an Atlassian MCP server: one
+`rovo:mcp` module with four tools — `get_billing_summary`, `list_unbilled_work`,
+`draft_client_update`, `explain_budget_variance`. Each tool runs the same rule engine and the same
+period maths as this panel, so an agent in Rovo Studio, or any MCP client, gets identical numbers
+and only decides how to phrase them."* *"I am not demonstrating that in this video — Rovo is not
+enabled in this personal workspace, so the tool list and the chat are not available to show live."*
 
 **4:45 – 5:00 — Close.**
-Back on the panel: *"Closebook is the billing layer Jira never had: deterministic where it must be,
-agent-accessible where it matters. MIT licensed, no external servers, installs in one click."*
+Back on the panel: *"Closebook: month-end billing inside Jira — the hours, the rules, the budget and
+the client update in one place. MIT licensed, no external servers, installs in one click."*
 
 ---
 
@@ -163,11 +181,18 @@ agent-accessible where it matters. MIT licensed, no external servers, installs i
    the selected month the panel shows an empty state instead of failing.
 3. **Configure:** **Billing rules** → set an hourly rate, a cost rate and a budget in hours, and
    list the labels or components your project uses for client work. Save; the Overview updates.
-4. **Use the tools in Rovo:** Rovo → **Create agent** → **Add tools** → **Connected apps** →
-   **Closebook** → add the four tools → publish → ask *"what should we invoice this month?"*
+   Append a label that only a few issues carry to *Billable labels* to watch the review queue and
+   the unbilled total move in one step.
+4. **Use the tools in Rovo (if Rovo is enabled on your site):** Rovo → **Create agent** →
+   **Add tools** → **Connected apps** → **Closebook** → add the four tools → publish → ask
+   *"what should we invoice this month?"* Rovo has to be enabled for the site first; Atlassian
+   only enable it for organizations on a verified business domain, so a personal-email site will
+   not show the tool list. The four actions can also be inspected and run from the app's own
+   console (Developer console → your app → **Actions**).
 5. **Use the tools from an external MCP client:** Atlassian Administration → **Apps** → **Sites** →
    your site → **Connected apps** → enable Closebook's tools → connect a client to
-   `https://mcp.atlassian.com/forge/<appId>` and approve the OAuth consent screen.
+   `https://mcp.atlassian.com/forge/<appId>` and approve the OAuth consent screen. (Same Rovo/
+   connected-apps prerequisite as step 4.)
 6. **Definitions:** "billable" is whatever the project's rules say; when a project has no rules,
    Closebook applies documented heuristics and *says so* on every row, so nothing is silently
    guessed into an invoice.
@@ -176,10 +201,14 @@ agent-accessible where it matters. MIT licensed, no external servers, installs i
 
 ## 6. Submission checklist
 
-- [ ] Installation link (Sharing distribution) tested from a clean browser profile
+- [ ] Installation link (Sharing distribution) tested from a clean browser profile — the same
+      signature link stays valid across production deploys (checked 2026-12-17 after v2.3.0)
 - [ ] Demo video < 5:00, public on YouTube, app visibly running, no third-party music or logos
 - [ ] Category: Apps for Business Teams
-- [ ] Bonus: Best app with Atlassian MCP
+- [ ] Bonus category: Best app with Atlassian MCP — claimed on the strength of the `rovo:mcp`
+      module and the four `action` modules; the video explains the contract from `manifest.yml`
+      because Rovo cannot be enabled on the recording workspace. If the bonus criteria are read as
+      "must show a live Rovo call", drop this checkbox rather than the main submission.
 - [ ] Repository / code link (MIT) or a zip of this folder
 - [ ] `skill.md` linked as the open-source agent skill
 - [ ] All text in English (this file and the README are English)

@@ -135,7 +135,10 @@ export async function searchIssues(projectKey: string, period: Period): Promise<
 
 /** All worklogs of one issue that started inside `[fromMs, toMs)`. */
 export async function fetchIssueWorklogs(issueKey: string, period: Period, timezone: string): Promise<Worklog[]> {
-  const startedAfter = startOfDayInstant(period.from, timezone);
+  // Jira's `startedAfter` is exclusive, so a worklog that starts exactly at the
+  // first instant of the period (00:00:00 on the first day) would be dropped.
+  // One millisecond earlier keeps the range `[from, to)` our own filtering expects.
+  const startedAfter = startOfDayInstant(period.from, timezone) - 1;
   const startedBefore = endOfDayInstantExclusive(period.to, timezone);
   const worklogs: Worklog[] = [];
   let startAt = 0;

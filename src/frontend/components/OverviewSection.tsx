@@ -12,7 +12,7 @@ import {
   Text,
 } from '@forge/react';
 import type { BillingSummary, IssueSummary } from '../../shared/types';
-import { formatHours, formatMoney, formatPct } from '../../shared/format';
+import { formatHours, formatMoney, formatPct, pluralize } from '../../shared/format';
 import { StatCard } from './StatCard';
 import { budgetTone, classificationHint, progressValue, unbilledTone, weeklyBuckets } from '../presentation';
 
@@ -103,7 +103,7 @@ export function OverviewSection({ summary, busy, onMarkBilled }: OverviewSection
         <StatCard
           label="Logged"
           value={formatHours(summary.totals.loggedHours)}
-          hint={`${summary.totals.issueCount} issues · ${summary.totals.contributorCount} people`}
+          hint={`${pluralize(summary.totals.issueCount, 'issue')} · ${pluralize(summary.totals.contributorCount, 'person', 'people')}`}
         />
         <StatCard
           label="Billable"
@@ -117,7 +117,7 @@ export function OverviewSection({ summary, busy, onMarkBilled }: OverviewSection
           hint={
             summary.unbilled.length === 0
               ? 'Everything billable is marked as billed'
-              : `${summary.unbilled.length} issues · ${money(summary.revenue.unbilledAmount)}`
+              : `${pluralize(summary.unbilled.length, 'issue')} · ${money(summary.revenue.unbilledAmount)}`
           }
           emphasis={unbilledTone(summary) === 'good' ? 'good' : 'warning'}
         />

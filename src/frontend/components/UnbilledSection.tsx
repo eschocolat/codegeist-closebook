@@ -1,6 +1,6 @@
 import { Box, Button, DynamicTable, Heading, Inline, Stack, Text } from '@forge/react';
 import type { BillingSummary } from '../../shared/types';
-import { formatHours, formatMoney } from '../../shared/format';
+import { formatHours, formatMoney, pluralize } from '../../shared/format';
 
 export interface UnbilledSectionProps {
   summary: BillingSummary;
@@ -56,7 +56,7 @@ export function UnbilledSection({ summary, busy, onMarkBilled }: UnbilledSection
           <Text color="color.text.subtle">
             {summary.unbilled.length === 0
               ? 'Every billable issue in this period is marked as billed.'
-              : `${summary.unbilled.length} issues · ${formatHours(hours)} of billable work · ${money(summary.revenue.unbilledAmount)} at the configured rate`}
+              : `${pluralize(summary.unbilled.length, 'issue')} · ${formatHours(hours)} of billable work · ${money(summary.revenue.unbilledAmount)} at the configured rate`}
           </Text>
         </Stack>
         {summary.unbilled.length > 1 ? (

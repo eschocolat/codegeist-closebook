@@ -182,7 +182,7 @@ Rovo Studio.
 
 ```bash
 npm install
-npm test                 # 110 tests, no network needed
+npm test                 # 113 tests, no network needed
 npx forge login
 
 npx forge register       # creates the app and writes app.id into manifest.yml
@@ -199,13 +199,16 @@ Any project with worklogs works. If you want a clean demo, create a project with
 
 * issues labelled `billable` (customer work) and `internal` (overhead),
 * a component `Delivery` on client-facing issues,
-* worklogs across the current month from two accounts,
+* worklogs across the current month from one or more accounts,
 * optionally an issue with no label at all — that is the "needs review" case.
 
 Then open **Billing rules** and set a rate, a cost rate and a budget in hours. The Overview tab
 recalculates immediately.
 
 ### Use the tools from Rovo Studio
+
+Rovo must be enabled for the site (Atlassian only enable it for organizations on a verified
+business domain), otherwise the agent's **Connected apps** list stays empty.
 
 1. In Jira, open **Rovo** → agent selector → **Create agent**.
 2. **Add tools** → **Connected apps** → **Closebook** → add all four tools → **Publish**.

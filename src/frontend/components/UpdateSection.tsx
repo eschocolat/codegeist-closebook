@@ -82,7 +82,7 @@ export function UpdateSection({ text, busy, projectName, onRegenerate }: UpdateS
       </Box>
 
       <Text size="small" color="color.text.subtle">
-        Ask Rovo for “a billing update for this project” to get the same draft through the draft-client-update tool.
+        The same draft is exposed to agents as the draft-client-update tool (rovo:mcp); the numbers come from this panel's code, not from a model.
       </Text>
 
       {manualOpen ? (
