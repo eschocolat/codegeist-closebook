@@ -20,7 +20,7 @@ Codegeist 2026 Devpost 제출 영상용. 2026-12-17 기준 실제 배포본(v2.3
 - [ ] **KAN-8에 `workshop` 라벨**이 붙어 있음 (Jira에서 KAN-8 열어 Labels 확인). 이 라벨은 아직 규칙에 없어서
       KAN-8은 여전히 "Needs review"로 보여야 정상
 - [ ] 창 크기 1440×900, 브라우저 줌 100%, Jira 왼쪽 사이드바는 `Collapse sidebar`로 접어 본문을 넓히기
-- [ ] 두 번째 탭: `manifest.yml`을 연 에디터 (4:15 구간에서 `rovo:mcp` 블록을 보여 줄 화면)
+- [ ] 두 번째 탭: `manifest.yml`을 연 에디터 (4:05 구간에서 `rovo:mcp` 블록을 보여 줄 화면)
 - [ ] 알림·메신저 알림 끄기, 브라우저 확장 아이콘 숨기기
 
 ### 시작 화면 숫자 (2026-12-01 → 2026-12-31)
@@ -80,7 +80,7 @@ KAN-6 5.5 h $825 (**Billed**) · KAN-7 4.5 h $0 (Internal · label internal) · 
 3. 아래 안내 문구 짚기
    > "And it is reversible: if we billed by mistake, we reopen it from the rules screen."
 
-### 3:40 – 4:15 · Client update (초안)
+### 3:40 – 4:05 · Client update (초안)
 1. `Client update` 탭 → 초안이 한 화면에 다 들어오게 스크롤
    > "The client update is written from the same numbers — hours by issue, budget used, what is internal and not billed, what is still under review. No language model writes a figure."
    > "It is plain Markdown, so it goes straight into an email and the month is closed."
@@ -88,7 +88,7 @@ KAN-6 5.5 h $825 (**Billed**) · KAN-7 4.5 h $0 (Internal · label internal) · 
 > `Copy Markdown`은 **영상에서 누르지 마세요.** Jira 화면 안에서는 클립보드가 막혀 있어서
 > "The clipboard is not available in this context" 안내 창이 뜹니다(실제로 확인함). 초안이 보이는 것만으로 충분합니다.
 
-### 4:15 – 4:45 · MCP 아키텍처 (라이브 시연 대신 설명)
+### 4:05 – 4:45 · MCP 아키텍처 (라이브 시연 대신 설명)
 에디터 탭으로 전환, `manifest.yml`의 `rovo:mcp:` 블록과 그 아래 `action:` 4개를 보여 주기.
 > "The same four calculations are exposed as an Atlassian MCP server. The manifest declares one `rovo:mcp` module with four tools: get_billing_summary, list_unbilled_work, draft_client_update, explain_budget_variance. Each tool runs the same rule engine and the same period maths as this panel — so an agent in Rovo Studio, or any MCP client, gets identical numbers and only decides how to phrase them."
 >
