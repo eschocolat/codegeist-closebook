@@ -1,0 +1,189 @@
+# Closebook — month-end billing for Jira, exposed as Rovo MCP tools.
+#
+# Module map
+#   jira:projectPage  the Closebook dashboard on a Jira project (UI Kit 2, native rendering)
+#   rovo:mcp          one MCP server that exposes the four actions below as tools
+#   action            the four tools; each one is also callable by Rovo Studio agents
+#   function          Node.js functions: one resolver for the UI, one per action
+
+modules:
+  jira:projectPage:
+    - key: closebook-project-page
+      resource: main
+      render: native
+      title: Closebook
+      resolver:
+        function: closebook-resolver
+
+  rovo:mcp:
+    - key: closebook-mcp
+      name: Closebook billing
+      tools:
+        - get-billing-summary
+        - list-unbilled-work
+        - draft-client-update
+        - explain-budget-variance
+
+  action:
+    - key: get-billing-summary
+      name: Get billing summary
+      function: getBillingSummary
+      actionVerb: GET
+      description: >-
+        Summarise logged hours, the billable versus internal split, budget burn,
+        revenue and margin for a Jira project over a date range. Use when asked
+        what to invoice, how many hours were billed, or how much budget is left.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: Jira project key, for example ACME.
+        fromDate:
+          title: From date
+          type: string
+          required: false
+          description: First day of the period as YYYY-MM-DD. Defaults to the first day of
+            the current month.
+        toDate:
+          title: To date
+          type: string
+          required: false
+          description: Last day of the period as YYYY-MM-DD. Defaults to the last day of
+            the current month.
+
+    - key: list-unbilled-work
+      name: List unbilled work
+      function: listUnbilledWork
+      actionVerb: GET
+      description: >-
+        List billable Jira issues that have logged time but are not marked as
+        billed in Closebook yet, with hours and value. Use this when someone
+        asks what is still unbilled, what was missed at invoicing, or what can
+        be invoiced now.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: Jira project key, for example ACME.
+        fromDate:
+          title: From date
+          type: string
+          required: false
+          description: Optional first day to inspect as YYYY-MM-DD. Defaults to the
+            project's unbilled lookback window.
+        toDate:
+          title: To date
+          type: string
+          required: false
+          description: Optional last day to inspect as YYYY-MM-DD. Defaults to today.
+
+    - key: draft-client-update
+      name: Draft client update
+      function: draftClientUpdate
+      actionVerb: GET
+      description: >-
+        Draft a Markdown status and billing update for a client: work completed,
+        effort by person, budget use and the value of billable work for a
+        period. Use this when someone asks for a client email, a monthly update,
+        or an invoice cover note.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: Jira project key, for example ACME.
+        fromDate:
+          title: From date
+          type: string
+          required: false
+          description: First day of the period as YYYY-MM-DD. Defaults to the first day of
+            the current month.
+        toDate:
+          title: To date
+          type: string
+          required: false
+          description: Last day of the period as YYYY-MM-DD. Defaults to the last day of
+            the current month.
+        clientName:
+          title: Client contact name
+          type: string
+          required: false
+          description: Name used in the greeting, for example "Dana". Defaults to a
+            neutral greeting.
+        authorName:
+          title: Sender name
+          type: string
+          required: false
+          description: Name to sign the draft with.
+
+    - key: explain-budget-variance
+      name: Explain budget variance
+      function: explainBudgetVariance
+      actionVerb: GET
+      description: >-
+        Explain why a project is over or under its hour or amount budget: the
+        largest billable consumers, internal work absorbed, unclassified hours
+        and the projected month-end burn. Use when asked why a project runs
+        over.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: Jira project key, for example ACME.
+        fromDate:
+          title: From date
+          type: string
+          required: false
+          description: First day of the period as YYYY-MM-DD. Defaults to the first day of
+            the current month.
+        toDate:
+          title: To date
+          type: string
+          required: false
+          description: Last day of the period as YYYY-MM-DD. Defaults to the last day of
+            the current month.
+
+  function:
+    - key: closebook-resolver
+      handler: index.handler
+    - key: getBillingSummary
+      handler: index.getBillingSummary
+    - key: listUnbilledWork
+      handler: index.listUnbilledWork
+    - key: draftClientUpdate
+      handler: index.draftClientUpdate
+    - key: explainBudgetVariance
+      handler: index.explainBudgetVariance
+
+resources:
+  - key: main
+    path: src/frontend/index.tsx
+
+permissions:
+  scopes:
+    # Read issues, worklogs, project names — always as the invoking user.
+    - read:jira-work
+    # Resolve assignee and worklog author display names.
+    - read:jira-user
+    # Store billing rules and the billed-issue ledger in Forge KVS.
+    - storage:app
+
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  rovo:
+    tag: billing
+    description: Month-end Jira billing, budget burn and client updates
+    keywords:
+      - billing
+      - worklog
+      - budget
+      - margin
+      - invoice
+      - timesheet
+  id: ari:cloud:ecosystem::app/5670d2e0-f5a8-4473-9c55-c8cea0af9432

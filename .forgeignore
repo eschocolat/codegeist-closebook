@@ -1,0 +1,5 @@
+# Keep test code and local artefacts out of the deployed bundle.
+# (Forge bundles only what the entry points import, so this is belt and braces.)
+tests/
+coverage/
+**/*.test.ts
